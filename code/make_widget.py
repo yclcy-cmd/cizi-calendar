@@ -6,7 +6,7 @@ import datetime
 import html
 import os
 
-from make_card2 import FONT_DIR, MONTH_EN, WEEK_ZH, lunar_info
+from make_card2 import FONT_DIR, MONTH_EN, WEEK_ZH, launch_browser, lunar_info
 from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -70,8 +70,7 @@ def render_widget(spec):
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(build_widget_html(spec))
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path="/usr/bin/google-chrome",
-                                    args=["--no-sandbox", "--allow-file-access-from-files"])
+        browser = launch_browser(p)
         page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
         page.goto("file://" + html_path)
         page.evaluate("""async () => { const t = document.body.textContent;

@@ -89,14 +89,24 @@ FIT_JS = """() => {
   svg.setAttribute('viewBox', `${x} ${y} ${w} ${h}`); svg.setAttribute('preserveAspectRatio', 'xMidYMax meet'); }"""
 
 
+CHROME = "/usr/bin/google-chrome"
+
+
+def launch_browser(p):
+    """有系統 Chrome 就用它；沒有就改用 Playwright 自帶的 Chromium（要先跑 python3 -m playwright install chromium）。"""
+    kw = {"args": ["--no-sandbox", "--allow-file-access-from-files"]}
+    if os.path.exists(CHROME):
+        kw["executable_path"] = CHROME
+    return p.chromium.launch(**kw)
+
+
 def render(spec):
     os.makedirs(os.path.dirname(spec["out"]), exist_ok=True)
     html_path = os.path.splitext(spec["out"])[0] + ".html"
     with open(html_path, "w", encoding="utf-8") as f:
         f.write(build_html(spec))
     with sync_playwright() as p:
-        browser = p.chromium.launch(executable_path="/usr/bin/google-chrome",
-                                    args=["--no-sandbox", "--allow-file-access-from-files"])
+        browser = launch_browser(p)
         page = browser.new_page(viewport={"width": 1080, "height": 1350}, device_scale_factor=1)
         page.goto("file://" + html_path)
         page.evaluate("""async () => { const t = document.body.textContent;
