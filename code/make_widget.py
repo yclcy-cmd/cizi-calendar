@@ -1,4 +1,4 @@
-"""刺刺日曆「小工具版」：1080x1134 PNG（iPhone 大型小工具的比例），和 make_card2.py 放同一個資料夾。
+"""刺刺日曆「小工具版」：1080x1134 版面、以 1.5 倍輸出成 1620x1701 PNG（iPhone 大型小工具的比例），和 make_card2.py 放同一個資料夾。
 spec 和 make_card2 相同（date、quote、yi、ji、svg、holiday、red）；輸出到 spec["widget_out"]，
 沒給就存成 cizi/out/widget/日期.png。字比一般卡片大，放在手機桌面上也看得清楚。
 """
@@ -11,6 +11,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 W, H = 1080, 1134
+SCALE = 1.5  # 輸出倍率：實際輸出 1620x1701。再大 Scriptable 小工具可能記憶體不足，不要調到 2 以上
 ILL = dict(top=246, left=72, w=936, h=520)
 
 
@@ -29,14 +30,14 @@ def build_widget_html(spec):
 *{{box-sizing:border-box}} body{{margin:0;width:{W}px;height:{H}px;background:#FCFBF8}}
 .card{{position:relative;width:{W}px;height:{H}px;background:#FCFBF8;overflow:hidden;color:#3A3835;box-shadow:inset 0 0 110px rgba(120,100,70,.06)}}
 .dateblk{{position:absolute;top:64px;left:84px;font-family:Jost}}
-.mon{{font-weight:300;font-size:30px;letter-spacing:6px;color:#6B6762}}
+.mon{{font-weight:300;font-size:33px;letter-spacing:6px;color:#5A5651}}
 .num{{font-weight:200;font-size:156px;line-height:.9;color:{num_color};margin-top:10px;letter-spacing:2px}}
 .info{{position:absolute;top:74px;right:84px;text-align:right;font-family:Iansui}}
-.dow{{font-size:38px}} .lun{{font-size:29px;color:#7A766F;margin-top:12px}} .jq{{font-size:27px;color:#A29D93;margin-top:6px}}
+.dow{{font-size:40px}} .lun{{font-size:33px;color:#6B6762;margin-top:12px}} .jq{{font-size:31px;color:#857F75;margin-top:6px}}
 .ill{{position:absolute;top:{ILL["top"]}px;left:{ILL["left"]}px;width:{ILL["w"]}px;height:{ILL["h"]}px}}
 .quote{{position:absolute;top:790px;left:60px;right:60px;text-align:center;font-family:Iansui;font-size:54px;line-height:1.6;white-space:nowrap}}
-.yiji{{position:absolute;top:996px;left:0;right:0;display:flex;justify-content:center;gap:56px;font-family:Iansui;font-size:31px;color:#8A857C;align-items:center}}
-.yiji span.t{{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;color:#fff;margin-right:12px;font-size:25px}}
+.yiji{{position:absolute;top:996px;left:0;right:0;display:flex;justify-content:center;gap:56px;font-family:Iansui;font-size:35px;color:#6F6A62;align-items:center}}
+.yiji span.t{{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:50%;color:#fff;margin-right:12px;font-size:28px}}
 .yi{{background:#8DB38A}} .ji{{background:#D98A7C}}
 .grain{{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none}}
 </style></head><body><div class="card">
@@ -71,7 +72,7 @@ def render_widget(spec):
         f.write(build_widget_html(spec))
     with sync_playwright() as p:
         browser = launch_browser(p)
-        page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
+        page = browser.new_page(viewport={"width": W, "height": H}, device_scale_factor=SCALE)
         page.goto("file://" + html_path)
         page.evaluate("""async () => { const t = document.body.textContent;
             await document.fonts.load('54px Iansui', t); await document.fonts.load('300 30px Jost', t);

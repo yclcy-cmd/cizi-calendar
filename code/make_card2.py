@@ -1,4 +1,4 @@
-"""刺刺日曆卡：1080x1350 PNG（HTML → Chrome 截圖）。資料夾結構：cizi/{code,fonts,pylib,out}
+"""刺刺日曆卡：1080x1350 版面、以 2 倍輸出成 2160x2700 PNG（HTML → Chrome 截圖）。資料夾結構：cizi/{code,fonts,pylib,out}
 spec：date "YYYY-MM-DD"、quote [兩行]、yi、ji、svg（viewBox 700x560）、out、holiday（選填）、red（選填，國定假日 True）
 """
 import datetime
@@ -57,16 +57,16 @@ def build_html(spec):
 .card{{position:relative;width:1080px;height:1350px;background:#FCFBF8;overflow:hidden;color:#3A3835;box-shadow:inset 0 0 120px rgba(120,100,70,.06)}}
 .perf{{position:absolute;top:30px;left:40px;right:40px;height:10px;background:radial-gradient(circle,#ECE6DB 3.5px,transparent 4.5px) 0 0/24px 10px repeat-x}}
 .dateblk{{position:absolute;top:92px;left:92px;font-family:Jost}}
-.mon{{font-weight:300;font-size:30px;letter-spacing:7px;color:#6B6762}}
+.mon{{font-weight:300;font-size:32px;letter-spacing:7px;color:#5A5651}}
 .num{{font-weight:200;font-size:150px;line-height:.9;color:{num_color};margin-top:12px;letter-spacing:2px}}
 .info{{position:absolute;top:104px;right:92px;text-align:right;font-family:Iansui}}
-.dow{{font-size:34px}} .lun{{font-size:27px;color:#7A766F;margin-top:12px}} .jq{{font-size:25px;color:#A29D93;margin-top:6px}}
+.dow{{font-size:36px}} .lun{{font-size:30px;color:#6B6762;margin-top:12px}} .jq{{font-size:28px;color:#857F75;margin-top:6px}}
 .ill{{position:absolute;top:300px;left:120px;width:840px;height:672px}}
 .quote{{position:absolute;top:992px;left:70px;right:70px;text-align:center;font-family:Iansui;font-size:54px;line-height:1.66}}
-.yiji{{position:absolute;top:1196px;left:0;right:0;display:flex;justify-content:center;gap:52px;font-family:Iansui;font-size:28px;color:#8A857C;align-items:center}}
-.yiji span.t{{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;color:#fff;margin-right:12px;font-size:23px}}
+.yiji{{position:absolute;top:1196px;left:0;right:0;display:flex;justify-content:center;gap:52px;font-family:Iansui;font-size:32px;color:#6F6A62;align-items:center}}
+.yiji span.t{{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;color:#fff;margin-right:12px;font-size:26px}}
 .yi{{background:#8DB38A}} .ji{{background:#D98A7C}}
-.foot{{position:absolute;bottom:40px;left:0;right:0;text-align:center;font-size:21px;color:#BDB8AE;letter-spacing:4px}}
+.foot{{position:absolute;bottom:40px;left:0;right:0;text-align:center;font-size:24px;color:#A39D92;letter-spacing:4px}}
 .foot .z{{font-family:Iansui}} .foot .n{{font-family:Jost;font-weight:300}}
 .grain{{position:absolute;inset:0;mix-blend-mode:multiply;pointer-events:none}}
 </style></head><body><div class="card"><div class="perf"></div>
@@ -90,6 +90,7 @@ FIT_JS = """() => {
 
 
 CHROME = "/usr/bin/google-chrome"
+SCALE = 2  # 輸出倍率：版面 1080x1350，實際輸出 2160x2700，放大看小字才清楚
 
 
 def launch_browser(p):
@@ -107,7 +108,7 @@ def render(spec):
         f.write(build_html(spec))
     with sync_playwright() as p:
         browser = launch_browser(p)
-        page = browser.new_page(viewport={"width": 1080, "height": 1350}, device_scale_factor=1)
+        page = browser.new_page(viewport={"width": 1080, "height": 1350}, device_scale_factor=SCALE)
         page.goto("file://" + html_path)
         page.evaluate("""async () => { const t = document.body.textContent;
             await document.fonts.load('54px Iansui', t); await document.fonts.load('300 30px Jost', t);

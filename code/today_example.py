@@ -1,4 +1,7 @@
-"""範例：每天照這個格式寫 cizi/code/today.py（改 DATE、pose() 和 SPEC 的內容；一次輸出一般卡片和小工具版）。"""
+"""範例：每天照這個格式寫 cizi/code/today.py（改 DATE、pose() 和 SPEC 的內容；一次輸出一般卡片和小工具版）。
+
+道具上的字要夠大：text() 的 size 至少 28，顏色用深一點的（不要淺灰），在手機小工具上才看得清楚。
+"""
 import os
 import sys
 
@@ -30,5 +33,5 @@ SPEC = {"date": DATE, "quote": ["別人領的是年終獎金，", "我領到的�
         "out": os.path.join(OUT, f"{DATE}.png"), "widget_out": os.path.join(OUT, "widget", f"{DATE}.png")}
 
 if __name__ == "__main__":
-    render(SPEC)          # 一般卡片 1080x1350 → cizi/out/日期.png
-    render_widget(SPEC)   # 小工具版 1080x1134 → cizi/out/widget/日期.png
+    render(SPEC)          # 一般卡片 2160x2700 → cizi/out/日期.png
+    render_widget(SPEC)   # 小工具版 1620x1701 → cizi/out/widget/日期.png
